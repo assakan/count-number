@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมทายตัวเลขสุดสนุก</title>
+    <title>เกมทายตัวเลขสุดสนุก พร้อมระบบจับเวลา</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -27,11 +27,24 @@
 
         h1 {
             color: #333;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
         }
 
         p {
             color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* ตกแต่งส่วนแสดงผลตัวจับเวลา */
+        .timer-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
         }
 
         input[type="number"] {
@@ -103,7 +116,9 @@
 
 <div class="game-container">
     <h1>ทายตัวเลข!</h1>
-    <p>ระบบได้สุ่มตัวเลขระหว่าง <strong>1 ถึง 100</strong> ไว้แล้ว ลองทายดูซิว่าคือเลขอะไร?</p>
+    <p>ระบบได้สุ่มตัวเลขระหว่าง <strong>1 ถึง 100</strong> ไว้แล้ว</p>
+    
+    <div id="timer" class="timer-display">⏱️ เวลา: 0.0 วินาที</div>
     
     <div class="input-area">
         <input type="number" id="guessInput" min="1" max="100" placeholder="??">
@@ -120,6 +135,10 @@
     // ประกาศตัวแปรสำหรับระบบเกม
     let targetNumber;
     let attemptsCount;
+    
+    // ตัวแปรใหม่สำหรับระบบจับเวลา
+    let startTime;
+    let timerInterval;
 
     // ฟังก์ชันเริ่มต้นเกมใหม่
     function initGame() {
@@ -134,6 +153,21 @@
         document.getElementById("message").className = "message";
         document.getElementById("attempts").textContent = "จำนวนครั้งที่ทาย: 0";
         document.getElementById("resetBtn").style.display = "none";
+        
+        // ⏱️ รีเซ็ตและเริ่มจับเวลาใหม่
+        clearInterval(timerInterval); // ล้างตัวจับเวลาเก่า (ถ้ามี)
+        startTime = Date.now();       // บันทึกเวลาเริ่มต้นในปัจจุบัน
+        
+        // สั่งให้หน้าจออัปเดตเวลาทุกๆ 0.1 วินาที (100 มิลลิวินาที)
+        timerInterval = setInterval(updateTimer, 100);
+        document.getElementById("timer").textContent = "⏱️ เวลา: 0.0 วินาที";
+    }
+
+    // ฟังก์ชันสำหรับอัปเดตเวลาบนหน้าจอสดๆ
+    function updateTimer() {
+        const currentTime = Date.now();
+        const elapsedTime = (currentTime - startTime) / 1000; // แปลงจากมิลลิวินาทีเป็นวินาที
+        document.getElementById("timer").textContent = `⏱️ เวลา: ${elapsedTime.toFixed(1)} วินาที`;
     }
 
     // ฟังก์ชันตรวจสอบการทายตัวเลข
@@ -155,36 +189,11 @@
 
         // เปรียบเทียบตัวเลข
         if (userGuess === targetNumber) {
-            messageElement.textContent = `ถูกต้องแล้วคร้าบ! 🎉 เลขคือ ${targetNumber} คุณทายไปทั้งหมด ${attemptsCount} ครั้ง`;
-            messageElement.className = "message success";
+            // ⏱️ หยุดจับเวลาทันทีเมื่อทายถูก
+            clearInterval(timerInterval);
             
-            // จบเกม: ล็อกปุ่มทาย และแสดงปุ่มเล่นใหม่
-            inputField.disabled = true;
-            document.getElementById("guessBtn").disabled = true;
-            document.getElementById("resetBtn").style.display = "block";
-        } else if (userGuess < targetNumber) {
-            messageElement.textContent = "น้อยเกินไปหน่อย! ลองเลขที่มากกว่านี้สิ 👇";
-            messageElement.className = "message hint";
-            inputField.value = "";
-            inputField.focus();
-        } else {
-            messageElement.textContent = "มากเกินไปแล้ว! ลองเลขที่น้อยกว่านี้สิ 👆";
-            messageElement.className = "message hint";
-            inputField.value = "";
-            inputField.focus();
-        }
-    }
-
-    // รองรับการกดปุ่ม Enter ในการทายเลข
-    document.getElementById("guessInput").addEventListener("keyup", function(event) {
-        if (event.key === "Enter") {
-            checkGuess();
-        }
-    });
-
-    // เรียกใช้งานฟังก์ชันเริ่มต้นเกมเมื่อเปิดหน้าเว็บครั้งแรก
-    initGame();
-</script>
-
-</body>
-</html>
+            // คำนวณเวลาสุทธิที่ใช้ไปเพื่อแสดงผลสรุป
+            const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+            
+            messageElement.textContent = `ถูกต้องแล้วคร้าบ! 🎉 เลขคือ ${targetNumber} คุณทายไปทั้งหมด ${attemptsCount} ครั้ง`;
+            messageElement.className
